@@ -87,17 +87,19 @@ class ReporteController extends Controller
                 $p_min = $phq['01 - Minima'] ?? 0;
                 $p_lev = $phq['02 - Leve'] ?? 0;
                 $p_mod = $phq['03 - Moderada'] ?? 0;
-                $p_sev = ($phq['04 - Moderadamente Severo'] ?? 0) + ($phq['05 - Severo'] ?? 0);
+                $p_msev = $phq['04 - Moderadamente Severo'] ?? 0;
+                $p_sev = $phq['05 - Severo'] ?? 0;
 
                 $grafica_phq9 = [
-                    'cantidades' => [$p_min, $p_lev, $p_mod, $p_sev],
+                    'cantidades' => [$p_min, $p_lev, $p_mod, $p_msev, $p_sev],
                     'porcentajes' => [
                         $calc_pct($p_min),
                         $calc_pct($p_lev),
                         $calc_pct($p_mod),
+                        $calc_pct($p_msev),
                         $calc_pct($p_sev)
                     ],
-                    'alerta_pct' => $calc_pct($p_mod + $p_sev)
+                    'alerta_pct' => $calc_pct($p_mod + $p_msev + $p_sev)
                 ];
 
                 $asq = $metricas['Riesgo_Suicida_ASQ'] ?? [];

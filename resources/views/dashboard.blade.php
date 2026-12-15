@@ -261,6 +261,9 @@
                         @php
                             $labels = ['Mínimo', 'Leve', 'Moderado', 'Severo'];
                             $colors = ['bg-purple-200', 'bg-purple-400', 'bg-purple-700', 'bg-purple-900'];
+
+                            $labelsPhq = ['Mínimo', 'Leve', 'Moderado', 'Moderadamente severo', 'Severo'];
+                            $colorsPhq = ['bg-purple-200', 'bg-purple-400', 'bg-purple-600', 'bg-purple-800', 'bg-purple-950'];
                         @endphp
                         @foreach($labels as $index => $label)
                             <div>
@@ -270,7 +273,7 @@
                                         {{ $label }}
                                     </div>
                                     <div class="text-gray-500">
-                                        <span class="font-medium mr-2">{{ $grafica_gad7['cantidades'][$index] ?? 0 }} user.</span>
+                                        <span class="font-medium mr-2">{{ $grafica_gad7['cantidades'][$index] ?? 0 }} pers.</span>
                                         <span class="font-bold text-gray-900">{{ $grafica_gad7['porcentajes'][$index] ?? 0 }}%</span>
                                     </div>
                                 </div>
@@ -305,20 +308,20 @@
                     
                     <!-- Barras de Desglose -->
                     <div class="flex-1 w-full space-y-4">
-                        @foreach($labels as $index => $label)
+                        @foreach($labelsPhq as $index => $label)
                             <div>
                                 <div class="flex justify-between text-xs mb-1">
                                     <div class="flex items-center gap-2 font-semibold text-gray-700">
-                                        <div class="w-3 h-3 rounded-sm {{ $colors[$index] }}"></div>
+                                        <div class="w-3 h-3 rounded-sm {{ $colorsPhq[$index] }}"></div>
                                         {{ $label }}
                                     </div>
                                     <div class="text-gray-500">
-                                        <span class="font-medium mr-2">{{ $grafica_phq9['cantidades'][$index] ?? 0 }} user.</span>
+                                        <span class="font-medium mr-2">{{ $grafica_phq9['cantidades'][$index] ?? 0 }} pers.</span>
                                         <span class="font-bold text-gray-900">{{ $grafica_phq9['porcentajes'][$index] ?? 0 }}%</span>
                                     </div>
                                 </div>
                                 <div class="w-full bg-gray-100 rounded-full h-1.5">
-                                    <div class="{{ $colors[$index] }} h-1.5 rounded-full" style="width: {{ $grafica_phq9['porcentajes'][$index] ?? 0 }}%"></div>
+                                    <div class="{{ $colorsPhq[$index] }} h-1.5 rounded-full" style="width: {{ $grafica_phq9['porcentajes'][$index] ?? 0 }}%"></div>
                                 </div>
                             </div>
                         @endforeach
@@ -423,7 +426,7 @@
             document.addEventListener("DOMContentLoaded", function() {
                 // Obtenemos los datos calculados desde el controlador usando la directiva json de Blade
                 const dataGAD = {!! json_encode($grafica_gad7['cantidades'] ?? [0,0,0,0]) !!};
-                const dataPHQ = {!! json_encode($grafica_phq9['cantidades'] ?? [0,0,0,0]) !!};
+                const dataPHQ = {!! json_encode($grafica_phq9['cantidades'] ?? [0,0,0,0,0]) !!};
                 
                 const chartOptions = {
                     responsive: true,
@@ -436,26 +439,34 @@
                     animation: { animateScale: true }
                 };
 
-                const colorPalette = ['#e9d5ff', '#c084fc', '#7e22ce', '#3b0764']; 
+                const colorPalette = ['#e9d5ff', '#c084fc', '#7e22ce', '#3b0764'];
+                const colorPalettePhq = ['#e9d5ff', '#c084fc', '#9333ea', '#6b21a8', '#3b0764'];
+
                 // Inicializar Anillo GAD-7
-                new Chart(document.getElementById('chartGAD7'), {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['Mínimo', 'Leve', 'Moderado', 'Severo'],
-                        datasets: [{ data: dataGAD, backgroundColor: colorPalette, borderWidth: 0 }]
-                    },
-                    options: chartOptions
-                });
+                const canvasGAD = document.getElementById('chartGAD7');
+                if (canvasGAD) {
+                    new Chart(canvasGAD, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Mínimo', 'Leve', 'Moderado', 'Severo'],
+                            datasets: [{ data: dataGAD, backgroundColor: colorPalette, borderWidth: 0 }]
+                        },
+                        options: chartOptions
+                    });
+                }
 
                 // Inicializar Anillo PHQ-9
-                new Chart(document.getElementById('chartPHQ9'), {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['Mínimo', 'Leve', 'Moderado', 'Severo'],
-                        datasets: [{ data: dataPHQ, backgroundColor: colorPalette, borderWidth: 0 }]
-                    },
-                    options: chartOptions
-                });
+                const canvasPHQ = document.getElementById('chartPHQ9');
+                if (canvasPHQ) {
+                    new Chart(canvasPHQ, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Mínimo', 'Leve', 'Moderado', 'Moderadamente Severo', 'Severo'],
+                            datasets: [{ data: dataPHQ, backgroundColor: colorPalettePhq, borderWidth: 0 }]
+                        },
+                        options: chartOptions
+                    });
+                }
             });
         </script>
 
