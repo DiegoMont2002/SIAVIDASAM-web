@@ -3,7 +3,7 @@
         
         <div class="flex justify-between h-20 items-center">
             
-            <!-- Identidad SIAVIDASAM -->
+            <!-- Identidad ISAIA -->
             <div class="flex items-center">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 group">
                     

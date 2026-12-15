@@ -30,7 +30,6 @@
     <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2">
             <img src="{{ asset('img/ISAIA.png') }}" alt="Logo ISAIA" class="h-10 w-10 object-contain">
-            <div class="w-9 h-9 bg-purple-600 text-white font-black text-lg rounded-lg flex items-center justify-center">S</div>
             <div>
                 <span class="text-base font-bold text-purple-700 block leading-none">ISAIA</span>
                 <span class="text-[9px] text-gray-500 uppercase">Información de Salud Mental Analizada con IA</span>
@@ -544,15 +543,21 @@
 
                 @page {
                     size: letter landscape;
-                    margin: 0;
+                    margin: 10mm 12mm;
                 }
 
                 body {
                     margin: 0 !important;
-                    padding: 12mm 14mm !important;
+                    padding: 0 !important;
                     background: #ffffff !important;
                     -webkit-print-color-adjust: exact !important;
                     print-color-adjust: exact !important;
+                }
+
+                .bg-white.rounded-xl,
+                .bg-white.rounded-2xl {
+                    break-inside: avoid !important;
+                    page-break-inside: avoid !important;
                 }
 
                 * {
