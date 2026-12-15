@@ -8,7 +8,7 @@
         <title>{{ config('app.name', 'ISAIA') }}</title>
 
         <!-- Fonts -->
-         <link rel="icon" type="img/png" href="{{ asset('img/ISAIA.png') }}">
+         <link rel="icon" type="imge/png" href="{{ asset('img/ISAIA.png') }}">
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 

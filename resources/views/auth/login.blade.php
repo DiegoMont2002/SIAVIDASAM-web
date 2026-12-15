@@ -14,7 +14,7 @@
             
             <!-- Logo y Nombre -->
             <div class="flex items-center gap-3">
-                <img src="{{ asset('img/ISAIA.png') }}" alt="Logo ISAIA" class="h-30 md:h-36 object-contain mix-blend-multiply hover:scale-105 transition-transform">
+                <img src="{{ asset('img/ISAIA.png') }}" alt="Logo ISAIA" class="h-32 md:h-36 object-contain mix-blend-multiply hover:scale-105 transition-transform">
                 <div>
                     <h1 class="text-xl font-bold tracking-wide">ISAIA</h1>
                     <p class="text-[10px] text-purple-100 uppercase tracking-wider opacity-80">Información de Salud Mental Analizada con IA</p>

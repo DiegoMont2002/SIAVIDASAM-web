@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http; 
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Validator;
  
 class ReporteController extends Controller
 {
@@ -22,10 +23,20 @@ class ReporteController extends Controller
         $grafica_phq9 = [];
         $matriz_riesgos = [];
 
-        $request->validate([
-            'grupo_poblacional' => 'required|in:psicologia,salud,meridanas',
-            'periodo' => 'nullable|in:all,b1,b2,b3,b4,b5,b6',
+        $validador = Validator::make($request->all(), [
+            'grupo_poblacional' => 'nullable|in:psicologia,salud,meridanas',
+            'periodo'           => 'nullable|in:all,b1,b2,b3,b4,b5,b6',
         ]);
+        if ($validador->fails() || ! $request->filled('grupo_poblacional')) {
+            $reporte_ia = $validador->fails()
+                ? 'El grupo poblacional solicitado no es valido.'
+                : 'Seleccione un grupo poblacional y un periodo para generar el reporte.';
+
+            return view('dashboard', compact(
+                'reporte_ia', 'muestra_total', 'casos_prioritarios', 'riesgo_suicida',
+                'grafica_gad7', 'grafica_phq9', 'matriz_riesgos'
+            ));
+        }
             
             $llaveCache = 'reporte:' . $request->input('grupo_poblacional') . ':' . $request->input('periodo', 'all');
 
