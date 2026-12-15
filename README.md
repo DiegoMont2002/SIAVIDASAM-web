@@ -1,6 +1,6 @@
 ### `README.md` para la Interfaz Web en Laravel (`ISAIA-web`)
 
-```markdown
+
 # ISAIA — Información de Salud Mental Analizada con IA
 
 Plataforma web institucional desarrollada en **Laravel** y **Tailwind CSS** para la visualización de indicadores de salud mental, matriz de riesgos críticos y generación de reportes ejecutivos en PDF, en colaboración con **CentroGeo**.
