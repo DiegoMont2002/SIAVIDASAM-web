@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http; 
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
  
 class ReporteController extends Controller
 {
@@ -26,17 +27,30 @@ class ReporteController extends Controller
             'periodo' => 'nullable|in:all,b1,b2,b3,b4,b5,b6',
         ]);
             
-            $respuesta = Http::timeout(120)
-                ->withHeaders([
-                    'X-API-Key' => config('services.isaia.key')
-                ])
-                ->post(config('services.isaia.url') . '/api/generar-reporte', [
-                'grupo_poblacional' => $request->input('grupo_poblacional'),
-                'periodo' => $request->input('periodo', 'all')
-            ]);
+            $llaveCache = 'reporte:' . $request->input('grupo_poblacional') . ':' . $request->input('periodo', 'all');
 
-            if ($respuesta->successful()) {
-                $datos = $respuesta->json();
+            if ($request->boolean('regenerar')) {
+                Cache::forget($llaveCache);
+            }
+
+            $datos = Cache::remember($llaveCache, now()->addMinutes(30), function () use ($request) {
+                $repuesta = Http::timeout(120)
+                    ->WithHeaders([
+                        'X-API-Key' => config('services.isaia.key')
+                    ])
+                    ->post(config('services.isaia.url') . '/api/generar-reporte', [
+                        'grupo_poblacional' => $request->input('grupo_poblacional'),
+                        'periodo' => $request->input('periodo', 'all')
+                    ]);
+                    
+                return $repuesta->successful() ? $repuesta->json() : null;
+            });
+
+            if ($datos === null) {
+                Cache::forget($llaveCache);
+            }
+
+            if ($datos !== null) {
                 
                 // Extraemos la narrativa del LLM y los datos crudos
                 $reporte_ia = isset($datos['narrativa'])
