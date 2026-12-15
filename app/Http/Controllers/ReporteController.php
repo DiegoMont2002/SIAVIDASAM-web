@@ -10,7 +10,7 @@ class ReporteController extends Controller
 {
     public function index(Request $request)
     {
-        set_time_limit(120);
+        set_time_limit(180);
 
         $reporte_ia = null;
         $muestra_total = 0;
