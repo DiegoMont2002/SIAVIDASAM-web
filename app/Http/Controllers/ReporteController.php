@@ -21,7 +21,10 @@ class ReporteController extends Controller
         $grafica_phq9 = [];
         $matriz_riesgos = [];
 
-        if ($request->has('grupo_poblacional')) {
+        $request->validate([
+            'grupo_poblacional' => 'required|in:psicologia,salud,meridanas',
+            'periodo' => 'nullable|in:all,b1,b2,b3,b4,b5,b6',
+        ]);
             
             $respuesta = Http::timeout(120)
                 ->withHeaders([
@@ -36,7 +39,12 @@ class ReporteController extends Controller
                 $datos = $respuesta->json();
                 
                 // Extraemos la narrativa del LLM y los datos crudos
-                $reporte_ia = isset($datos['narrativa']) ? Str::markdown($datos['narrativa']) : 'Error al leer la narrativa.';
+                $reporte_ia = isset($datos['narrativa'])
+                    ? Str::markdown($datos['narrativa'], [
+                        'html_input' => 'strip',
+                        'allow_unsafe_links' => false,
+                        ])
+                        : 'No fue posible generar la narrativa del reporte.';
 
                 $datos_crudos =$datos['datos_crudos'] ?? [];
                 $metricas = $datos_crudos['metricas_clinicas'] ?? [];
@@ -198,7 +206,7 @@ class ReporteController extends Controller
             } else {
                 $reporte_ia = "Error de comunicación con el microservicio de Inteligencia Artificial (Puerto 8001).";
             }
-        }
+        
 
         // Enviamos las variables a tu diseño en Blade
         return view('dashboard', compact(

@@ -12,8 +12,8 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
-        <!-- CDN de Chart.js (Vital para las gráficas de GAD-7 y PHQ-9) -->
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <!-- CDN de Chart.js (Vital para las gráficas de GAD-7 y PHQ-9) 
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>-->
 
         <!-- Scripts de Tailwind y Laravel -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
