@@ -62,6 +62,11 @@ class ReporteController extends Controller
                 $calc_pct = function($valor) use ($muestra_total) {
                     return $muestra_total > 0 ? round(($valor / $muestra_total) * 100, 1) : 0;
                 };
+
+                $muestra_asq = $datos_crudos['muestra_asq_respondida'] ?? 0;
+                $pct_asq = function($valor) use ($muestra_asq) {
+                    return $muestra_asq > 0 ? round(($valor / $muestra_asq) * 100, 1): 0;
+                };
                 
                 $g_min = $gad['01 - Minima'] ?? 0;
                 $g_lev = $gad['02 - Leve'] ?? 0;
@@ -104,7 +109,7 @@ class ReporteController extends Controller
                         'indicador' => 'Ideación activa aguda en este momento',
                         'nivel' => 'Inminente',
                         'casos' => $asq['Inminente'] ?? $asq['Riesgo inminente'] ?? 0,
-                        'porcentaje' => $calc_pct($asq['Inminente'] ?? $asq['Riesgo inminente'] ?? 0),
+                        'porcentaje' => $pct_asq($asq['Inminente'] ?? $asq['Riesgo inminente'] ?? 0),
                         'accion' => 'Urgencia inminente / Resguardo y traslado'
                     ],
                     [
@@ -112,7 +117,7 @@ class ReporteController extends Controller
                         'indicador' => 'Ideación reciente con antecedentes de intento',
                         'nivel' => 'Alto',
                         'casos' => $asq['Alto'] ?? $asq['Riesgo alto'] ?? 0,
-                        'porcentaje' => $calc_pct($asq['Alto'] ?? $asq['Riesgo alto'] ?? 0),
+                        'porcentaje' => $pct_asq($asq['Alto'] ?? $asq['Riesgo alto'] ?? 0),
                         'accion' => 'Plan de seguridad y referencia especializada'
                     ],
                     [
@@ -120,7 +125,7 @@ class ReporteController extends Controller
                         'indicador' => 'Ideación en la última semana sin intento previo',
                         'nivel' => 'Moderado',
                         'casos' => $asq['Moderado'] ?? $asq['Riesgo moderado'] ?? 0,
-                        'porcentaje' => $calc_pct($asq['Moderado'] ?? $asq['Riesgo moderado'] ?? 0),
+                        'porcentaje' => $pct_asq($asq['Moderado'] ?? $asq['Riesgo moderado'] ?? 0),
                         'accion' => 'Plan de seguridad y tratamiento ambulatorio'
                     ],
                     [
@@ -128,7 +133,7 @@ class ReporteController extends Controller
                         'indicador' => 'Deseos de muerte o carga familiar sin plan',
                         'nivel' => 'Bajo',
                         'casos' => $asq['Bajo'] ?? $asq['Riesgo bajo'] ?? 0,
-                        'porcentaje' => $calc_pct($asq['Bajo'] ?? $asq['Riesgo bajo'] ?? 0),
+                        'porcentaje' => $pct_asq($asq['Bajo'] ?? $asq['Riesgo bajo'] ?? 0),
                         'accion' => 'Valoración psicológica y monitoreo'
                     ],
                     [
@@ -136,7 +141,7 @@ class ReporteController extends Controller
                         'indicador' => 'Tamizaje negativo',
                         'nivel' => 'Sin riesgo',
                         'casos' => $asq['Sin riesgo'] ?? $asq['Riesgo bajo'] ?? $asq['Nulo'] ?? 0,
-                        'porcentaje' => $calc_pct($asq['Sin riesgo'] ?? $asq['Riesgo bajo'] ?? $asq['Nulo'] ?? 0),
+                        'porcentaje' => $pct_asq($asq['Sin riesgo'] ?? $asq['Riesgo bajo'] ?? $asq['Nulo'] ?? 0),
                         'accion' => 'Seguimiento habitual'
                     ]
                 ];
