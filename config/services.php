@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'isaia' => [
+        'url' => env('FASTAPI_URL', 'http://127.0.0.1:8001'),
+        'key' => env('FASTAPI_KEY'),
+    ],
+
 ];

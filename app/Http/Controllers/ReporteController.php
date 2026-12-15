@@ -25,9 +25,9 @@ class ReporteController extends Controller
             
             $respuesta = Http::timeout(120)
                 ->withHeaders([
-                    'X-API-Key' => env('FASTAPI_KEY')
+                    'X-API-Key' => config('services.isaia.key')
                 ])
-                ->post(env('FASTAPI_URL') . '/api/generar-reporte', [
+                ->post(config('services.isaia.url') . '/api/generar-reporte', [
                 'grupo_poblacional' => $request->input('grupo_poblacional'),
                 'periodo' => $request->input('periodo', 'all')
             ]);
