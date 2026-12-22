@@ -22,11 +22,14 @@ class ReporteController extends Controller
         $grafica_gad7 = [];
         $grafica_phq9 = [];
         $matriz_riesgos = [];
+        $anios_disponibles = [];
 
         $validador = Validator::make($request->all(), [
             'grupo_poblacional' => 'nullable|in:psicologia,salud,meridanas',
             'periodo'           => 'nullable|in:all,b1,b2,b3,b4,b5,b6',
+            'anio'              => 'nullable|integer|min:2000|max:' . (date('Y') + 1),
         ]);
+        
         if ($validador->fails() || ! $request->filled('grupo_poblacional')) {
             $reporte_ia = $validador->fails()
                 ? 'El grupo poblacional solicitado no es valido.'
@@ -34,11 +37,13 @@ class ReporteController extends Controller
 
             return view('dashboard', compact(
                 'reporte_ia', 'muestra_total', 'casos_prioritarios', 'riesgo_suicida',
-                'grafica_gad7', 'grafica_phq9', 'matriz_riesgos'
+                'grafica_gad7', 'grafica_phq9', 'matriz_riesgos', 'anios_disponibles'
             ));
         }
             
-            $llaveCache = 'reporte:' . $request->input('grupo_poblacional') . ':' . $request->input('periodo', 'all');
+            $llaveCache = 'reporte:' . $request->input('grupo_poblacional')
+             . ':' . $request->input('periodo', 'all')
+             . ':' . $request->input('anio', 'todos');
 
             if ($request->boolean('regenerar')) {
                 Cache::forget($llaveCache);
@@ -51,7 +56,8 @@ class ReporteController extends Controller
                     ])
                     ->post(config('services.isaia.url') . '/api/generar-reporte', [
                         'grupo_poblacional' => $request->input('grupo_poblacional'),
-                        'periodo' => $request->input('periodo', 'all')
+                        'periodo' => $request->input('periodo', 'all'),
+                        'anio' => $request->filled('anio') ? (int) $request->input('anio') : null,
                     ]);
                     
                 return $repuesta->successful() ? $repuesta->json() : null;
@@ -62,6 +68,16 @@ class ReporteController extends Controller
             }
 
             if ($datos !== null) {
+
+                $anios_disponibles = $datos['anios_disponibles'] ?? [];
+                if (($datos['status'] ?? '') === 'error') {
+                    $reporte_ia = $datos['message'] ?? 'No hay registros para el periodo seleccionado.';
+
+                    return view('dashboard', compact(
+                        'reporte_ia', 'muestra_total', 'casos_prioritarios', 'riesgo_suicida',
+                        'grafica_gad7', 'grafica_phq9', 'matriz_riesgos', 'anios_disponibles'
+                    ));
+                }
                 
                 // Extraemos la narrativa del LLM y los datos crudos
                 $reporte_ia = isset($datos['narrativa'])
@@ -236,7 +252,7 @@ class ReporteController extends Controller
         // Enviamos las variables a tu diseño en Blade
         return view('dashboard', compact(
             'reporte_ia', 'muestra_total', 'casos_prioritarios', 'riesgo_suicida',
-            'grafica_gad7', 'grafica_phq9', 'matriz_riesgos'
+            'grafica_gad7', 'grafica_phq9', 'matriz_riesgos', 'anios_disponibles'
         ));
     }
 }

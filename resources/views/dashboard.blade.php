@@ -22,6 +22,13 @@
 
     $grupoActual = $nombresGrupos[request('grupo_poblacional')] ?? strtoupper(request('grupo_poblacional', 'General'));
     $periodoActual = $nombresPeriodos[request('periodo', 'all')] ?? 'Histórico';
+    $aniosSelector = collect($anios_disponibles ?? [])
+        ->push((int) date('Y'))
+        ->when(request()->filled('anio'), fn ($c) => $c->push((int) request('anio')))
+        ->unique()
+        ->sortDesc()
+        ->values();
+    $anioActual = request('anio') ?: 'Todos los años';
 @endphp
 
 <!-- Encabezado exclusivo para impresión / PDF -->
@@ -52,6 +59,8 @@
         <div>
             <span class="text-purple-700 font-bold uppercase tracking-wider">Período:</span>
             <strong class="text-gray-900 ml-1">{{ $periodoActual }}</strong>
+            <span class="text-gray-400 mx-1">.</span>
+            <strong class="text-gray-900">{{ $anioActual }}</strong>
         </div>
         <div>
             <span class="text-purple-700 font-bold uppercase tracking-wider">Fecha:</span>
@@ -64,7 +73,7 @@
     <div class="mb-6 flex justify-between items-end print:hidden">
         <div>
             <h1 class="text-2xl font-bold text-gray-900">Panorama de salud mental poblacional</h1>
-            <p class="text-sm text-gray-500 mt-1">· Sin datos individuales de usuarios · Sistema Inteligente SIAVIDASAM</p>
+            <p class="text-sm text-gray-500 mt-1">· Sin datos individuales de usuarios · Sistema Inteligente ISAIA</p>
         </div>
     </div>
 
@@ -92,6 +101,17 @@
                 <option value="b4" {{ request('periodo') == 'b4' ? 'selected' : '' }}>Bimestre 4 (Jul - Ago)</option>
                 <option value="b5" {{ request('periodo') == 'b5' ? 'selected' : '' }}>Bimestre 5 (Sep - Oct)</option>
                 <option value="b6" {{ request('periodo') == 'b6' ? 'selected' : '' }}>Bimestre 6 (Nov - Dic)</option>
+            </select>
+        </div>
+
+        <!-- Filtro por año -->
+        <div class="w-full md:w-36 md:flex-none">
+            <label class="block text-xs font-bold text-purple-200 mb-2 uppercase tracking-wider">Año</label>
+            <select name="anio" class="w-full bg-white text-gray-800 rounded-lg px-4 py-3 border-0 focus:ring-4 focus:ring-purple-300 outline-none transition-all cursor-pointer font-medium">
+                <option value="">Todos los años</option>
+                @foreach ($aniosSelector as $anio)
+                    <option value="{{ $anio }}" {{ (string) request('anio') === (string) $anio ? 'selected' : '' }}>{{ $anio }}</option>
+                @endforeach
             </select>
         </div>
 
