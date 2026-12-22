@@ -1,60 +1,184 @@
-### `README.md` para la Interfaz Web en Laravel (`ISAIA-web`)
-
-
 # ISAIA — Información de Salud Mental Analizada con IA
 
-Plataforma web institucional desarrollada en **Laravel** y **Tailwind CSS** para la visualización de indicadores de salud mental, matriz de riesgos críticos y generación de reportes ejecutivos en PDF, en colaboración con **CentroGeo**.
+Plataforma web institucional del Centro de Investigación en Ciencias de Información Geoespacial, subsede Yucatán, para la consulta de indicadores agregados de salud mental poblacional.
 
-## Requisitos previos
-* **PHP** 8.2+ y **Composer**
-* **Node.js** 18+ y **NPM**
-* **MySQL** (para usuarios y sesiones locales)
-* **API de ISAIA (Python)** ejecutándose en el puerto `8001`
+Presenta el panorama de cada grupo encuestado, la matriz de riesgos críticos y el reporte narrativo generado por el motor de análisis, y permite exportarlo en PDF. **No muestra datos individuales de ninguna persona encuestada**: todo lo que se ve en pantalla son frecuencias y porcentajes de grupo.
+
+Esta es la capa de presentación del sistema. El cálculo de los indicadores y la redacción del reporte los realiza el microservicio [ISAIA API](https://github.com/DiegoMont2002/SIAVIDASAM-api), al que esta aplicación consulta por HTTP.
+
+El sistema recibió inicialmente el nombre SIAVIDASAM, que se conserva en la dirección del repositorio.
+
+---
+
+## Qué muestra
+
+**Panorama poblacional.** Muestra total evaluada, casos que requieren atención prioritaria y casos de riesgo suicida inminente.
+
+**Distribución por severidad.** Dos gráficas de anillo con los niveles del GAD-7 y del PHQ-9, con el recuento y el porcentaje de cada banda.
+
+**Matriz de riesgos críticos.** Los cinco niveles del ASQ y los grados de consumo del ASSIST por sustancia, cada uno con el número de casos, su peso en la muestra y la acción sugerida.
+
+**Reporte narrativo.** Interpretación redactada por el motor de análisis, con un apartado de sugerencias de acción.
+
+**Filtros.** Grupo poblacional, bimestre y año. El selector de año se alimenta de los años que el microservicio reporta con registros, de modo que no ofrece periodos vacíos.
+
+Los resultados se guardan en caché durante treinta minutos. El botón «Regenerar análisis» fuerza una consulta nueva.
+
+---
+
+## Requisitos
+
+* **PHP** 8.3 o superior y **Composer**
+* **Node.js** 18 o superior y **npm**
+* **MySQL**, para las cuentas de acceso, las sesiones y la caché
+* El microservicio **ISAIA API** en ejecución y accesible
+
+---
 
 ## Instalación
 
-1. Clona el repositorio e ingresa al proyecto:
-   ```bash
-   git clone [https://github.com/DiegoMont2002/NOMBRE-DE-TU-REPO-WEB.git]             (https://github.com/DiegoMont2002/NOMBRE-DE-TU-REPO-WEB.git)
-   cd NOMBRE-DE-TU-REPO-WEB
+Clona el repositorio y entra en la carpeta:
 
-2. Instala las dependencias de PHP y Node.js:
-    composer install
-    npm install
+```bash
+git clone https://github.com/DiegoMont2002/SIAVIDASAM-web.git
+cd SIAVIDASAM-web
+```
 
-3. Crea el archivo **.env** y genera la clave de la aplicación:
-    cp .env.example .env
-    php artisan key:generate
+Instala las dependencias:
 
-4. Cponfigura el archivo **.env** con la conexión a tu base de datos local, correo SMTP y la API de Python:
-    APP_NAME="ISAIA"
-    APP_ENV=local
-    APP_DEBUG=true
-    APP_URL=[http://127.0.0.1:8000](http://127.0.0.1:8000)
-    
-    DB_CONNECTION=mysql
-    DB_HOST=127.0.0.1
-    DB_PORT=3306
-    DB_DATABASE=centrogeo_db
-    DB_USERNAME=root
-    DB_PASSWORD=tu_password
-    
-    FASTAPI_URL="[http://127.0.0.1:8001](http://127.0.0.1:8001)"
-    FASTAPI_KEY="tu_clave_secreta_compartida_con_python"
+```bash
+composer install && npm install
+```
 
-5. Ejecuta las migraciones de la base de datos:
-    php artisan migrate
+Prepara el archivo de configuración y genera la clave de la aplicación:
 
-## Cómo iniciar el sistema completo (3 terminales)
-Para que **ISAIA** funcione correctamente en entorno local, abre **3 terminales independientes** y ejecuta un comando en cada una:
+```bash
+cp .env.example .env && php artisan key:generate
+```
 
-1. **Terminal 1** - Iniciar el servidorde análisis e IA(en la carpeta de la API Python):
-    uvicorn main:app --reload --port 8001
+Completa en `.env` la conexión a la base de datos y los datos del microservicio:
 
-2. **Terminal 2** - Iniciar el servidor web(en la carpeta de Laravel):
-    php artisan serve
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=centrogeo_db
+DB_USERNAME=
+DB_PASSWORD=
 
-3. **Terminal 3** - Compilar, cargar los estilos y diseños(rn la carpeta de Laravel):
-    npm run dev
+FASTAPI_URL="http://127.0.0.1:8001"
+FASTAPI_KEY=
+```
 
-Una vez activos los tres procesos, abre tu navegador en http://127.0.0.1:800 para ingresar al sistema
+`FASTAPI_KEY` debe coincidir exactamente con la `ISAIA_API_KEY` del microservicio; es la clave compartida entre ambos. El archivo `.env` está excluido del control de versiones y no debe subirse nunca.
+
+Crea las tablas:
+
+```bash
+php artisan migrate
+```
+
+Si el servidor no da acceso a consola, el repositorio incluye el esquema completo en `database/schema/esquema-web.sql`, listo para importar desde phpMyAdmin.
+
+### Crear la primera cuenta
+
+**El registro público está desactivado**, porque el acceso se limita a personal autorizado. Las cuentas se crean desde la consola:
+
+```bash
+php artisan tinker
+```
+
+```php
+App\Models\User::create([
+    'name' => 'Nombre de la persona',
+    'email' => 'correo@institucion.mx',
+    'password' => Illuminate\Support\Facades\Hash::make('una-contraseña-larga'),
+]);
+```
+
+Conviene tenerlo presente: al no haber registro ni correo saliente configurado por omisión, la recuperación de contraseña no funciona hasta que se configure un servidor SMTP. Si se pierde una contraseña, se restablece desde la consola.
+
+---
+
+## Ejecución en desarrollo
+
+Hacen falta tres procesos, cada uno en su terminal.
+
+El microservicio, desde la carpeta de la API:
+
+```bash
+uvicorn main:app --reload --port 8001
+```
+
+El servidor web, desde esta carpeta:
+
+```bash
+php artisan serve
+```
+
+El compilador de estilos, también desde esta carpeta:
+
+```bash
+npm run dev
+```
+
+Con los tres activos, el sistema queda en `http://127.0.0.1:8000`.
+
+---
+
+## Despliegue en producción
+
+La aplicación está pensada para un hospedaje compartido, sin consola de administración ni posibilidad de ejecutar procesos persistentes. De ahí tres decisiones que conviene conocer antes de subir nada.
+
+**Los recursos compilados se versionan.** El directorio `public/build` forma parte del repositorio, porque el servidor no dispone de Node para compilarlos. Siempre que se modifique una hoja de estilos o se use una clase de Tailwind que no estuviera antes, hay que recompilar y volver a subir el directorio **completo**:
+
+```bash
+npm run build
+```
+
+Si se sube el manifiesto sin el paquete al que apunta, la aplicación se sirve sin formato.
+
+**El microservicio vive aparte.** Al no poder ejecutar Python de forma persistente, el motor de análisis se despliega en una plataforma externa y `FASTAPI_URL` apunta a su dirección pública. Su única defensa es la clave compartida, de modo que conviene que sea larga y rotarla si alguna vez queda expuesta.
+
+**No dejes rastros del entorno de desarrollo.** El archivo `public/hot`, que genera `npm run dev`, redirige los recursos a un servidor local inexistente en producción. Está excluido del control de versiones, pero si se sube por FTP por error, el tablero aparecerá sin estilos.
+
+Antes de publicar, en `.env`:
+
+```
+APP_ENV=production
+APP_DEBUG=false
+```
+
+Con `APP_DEBUG=true`, cualquier error muestra en pantalla la traza completa, las rutas del servidor y fragmentos de configuración.
+
+Y en el servidor, para acelerar el arranque:
+
+```bash
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+
+Conviene recordar que, una vez cacheada la configuración, las llamadas a `env()` fuera de los archivos de `config/` devuelven nulo. Por eso los valores del microservicio se leen con `config('services.isaia.url')` y `config('services.isaia.key')`.
+
+---
+
+## Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `app/Http/Controllers/ReporteController.php` | Consulta al microservicio, caché y preparación de los datos del tablero |
+| `resources/views/dashboard.blade.php` | El tablero completo, incluidas las gráficas y la hoja de impresión |
+| `lang/es/` | Mensajes de autenticación y validación en español |
+| `database/schema/esquema-web.sql` | Esquema de las tablas, para importar sin consola |
+| `public/build/` | Estilos y scripts compilados, versionados a propósito |
+
+---
+
+## Tecnologías
+
+Laravel 13 · PHP 8.3 · Blade · Tailwind CSS 3 · Vite 8 · Alpine.js 3 · Chart.js 4 · MySQL
+
+---
+
+## Licencia y uso
+
+Desarrollado como proyecto de residencia profesional en CentroGeo, subsede Yucatán. El sistema presenta información de salud mental de carácter poblacional; su uso está sujeto a las disposiciones de la institución y los análisis que ofrece son orientativos, sin sustituir el juicio clínico profesional.

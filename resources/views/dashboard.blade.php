@@ -59,7 +59,7 @@
         <div>
             <span class="text-purple-700 font-bold uppercase tracking-wider">Período:</span>
             <strong class="text-gray-900 ml-1">{{ $periodoActual }}</strong>
-            <span class="text-gray-400 mx-1">.</span>
+            <span class="text-gray-400 mx-1">·</span>
             <strong class="text-gray-900">{{ $anioActual }}</strong>
         </div>
         <div>
