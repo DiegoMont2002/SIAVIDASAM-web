@@ -28,7 +28,7 @@ Los resultados se guardan en caché durante treinta minutos. El botón «Regener
 
 ## Requisitos
 
-* **PHP** 8.3 o superior y **Composer**
+* **PHP** 8.4.1 o superior y **Composer**. El `composer.json` declara `^8.3`, pero las versiones fijadas en `composer.lock` (Symfony 8.1) exigen 8.4.1: por debajo de esa versión `composer install` se niega a instalar
 * **Node.js** 18 o superior y **npm**
 * **MySQL**, para las cuentas de acceso, las sesiones y la caché
 * El microservicio **ISAIA API** en ejecución y accesible
@@ -161,6 +161,28 @@ Conviene recordar que, una vez cacheada la configuración, las llamadas a `env()
 
 ---
 
+### Si el sistema vive en una subcarpeta
+
+Cuando la aplicación no ocupa la raíz del dominio sino una subcarpeta —por ejemplo `https://dominio.mx/ISAIA`—, hacen falta tres ajustes que no son evidentes y que dan errores difíciles de interpretar si se omiten.
+
+El proyecto se coloca **fuera** del directorio público del dominio, y dentro de la subcarpeta se deja únicamente el contenido de `public`. Así el `.env` queda fuera del alcance del navegador. Las rutas de `index.php` se corrigen para apuntar a la nueva ubicación del proyecto, y se añade una línea que le indica a Laravel cuál es su directorio público real:
+
+```php
+$app->usePublicPath(__DIR__);
+```
+
+Sin esa línea, `@vite` busca el manifiesto en la carpeta `public` original, que quedó vacía, y la aplicación responde con un error 500 cuyo mensaje solo aparece en `storage/logs/laravel.log`.
+
+El `.htaccess` de la subcarpeta necesita además `RewriteBase /SUBCARPETA/`. Sin ella, las rutas internas se resuelven contra la raíz del dominio y acaban en el sitio que ocupe ese espacio.
+
+Si el dominio sirve una versión de PHP anterior a la requerida y no conviene cambiarla para todo el sitio —porque lo comparten otras aplicaciones—, en hospedajes con CloudLinux se puede fijar una versión distinta solo para esa carpeta:
+
+```apache
+AddHandler application/x-httpd-alt-php84___lsphp .php
+```
+
+---
+
 ## Estructura
 
 | Ruta | Contenido |
@@ -175,7 +197,7 @@ Conviene recordar que, una vez cacheada la configuración, las llamadas a `env()
 
 ## Tecnologías
 
-Laravel 13 · PHP 8.3 · Blade · Tailwind CSS 3 · Vite 8 · Alpine.js 3 · Chart.js 4 · MySQL
+Laravel 13 · PHP 8.4 · Blade · Tailwind CSS 3 · Vite 8 · Alpine.js 3 · Chart.js 4 · MySQL
 
 ---
 
